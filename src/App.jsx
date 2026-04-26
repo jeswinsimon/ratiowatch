@@ -1,13 +1,10 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react"
 import RatePanel from "./components/RatePanel"
 import AddForm from "./components/AddForm"
-import Splash from "./components/Splash"
 import { useLocalStorage } from "./components/useLocalStorage"
 import { RatesProvider } from "./components/RatesContext"
 import { fetchJsonWithRetry } from "./fetch"
 import { pairs as sampleData } from "./data"
-
-const SPLASH_MIN_MS = 1000
 
 const REFRESH_SECONDS = 60
 
@@ -37,15 +34,11 @@ export function App() {
   const [sortMode, setSortMode] = useState("custom")
   const [tick, setTick] = useState(0)
   const [secondsLeft, setSecondsLeft] = useState(REFRESH_SECONDS)
-  const [rates, setRates] = useState({})
+  // Persisted so the watchlist paints instantly with last-known prices on
+  // app load instead of showing a splash. Each row's "↻ Xs" timestamp tells
+  // the user how stale the cache is until the network refresh lands.
+  const [rates, setRates] = useLocalStorage("rates", {})
   const [fetchError, setFetchError] = useState(null)
-  const [minSplashElapsed, setMinSplashElapsed] = useState(false)
-  const hasRates = Object.keys(rates).length > 0 || !!fetchError
-
-  useEffect(() => {
-    const t = setTimeout(() => setMinSplashElapsed(true), SPLASH_MIN_MS)
-    return () => clearTimeout(t)
-  }, [])
 
   // Single batched fetch for all pairs; runs on mount, when pairs change, and
   // on each refresh tick.
@@ -61,7 +54,9 @@ export function App() {
           return
         }
         setFetchError(null)
-        setRates(json && json.RAW ? json.RAW : {})
+        // Only overwrite cached rates when we have a real payload — keeps
+        // last-known prices visible if a refresh returns an unexpected shape.
+        if (json && json.RAW) setRates(json.RAW)
       })
       .catch(err => {
         if (cancelled) return
@@ -124,7 +119,6 @@ export function App() {
 
   return (
     <RatesProvider value={{ rates, error: fetchError }}>
-      <Splash ready={hasRates && minSplashElapsed} />
       <BodyClass active={editMode} className="removing" />
       <header className="app">
         <div>
