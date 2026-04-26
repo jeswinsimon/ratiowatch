@@ -1,12 +1,12 @@
 const pairs = [
-  { from: "BTC", to: "USD" },
-  { from: "ETH", to: "USD" },
-  { from: "SOL", to: "USD" },
-  { from: "FTM", to: "USD" },
-  { from: "BTC", to: "ETH" },
-  { from: "BTC", to: "FTM" },
-  { from: "SOL", to: "FTM" },
-  { from: "ETH", to: "FTM" },
-];
+  { from: "BTC", to: "USD", api: "cc" },
+  { from: "ETH", to: "USD", api: "cc" },
+  { from: "SOL", to: "USD", api: "cc" },
+  { from: "FTM", to: "USD", api: "cc" },
+  { from: "BTC", to: "ETH", api: "cc" },
+  { from: "BTC", to: "FTM", api: "cc" },
+  { from: "SOL", to: "FTM", api: "cc" },
+  { from: "ETH", to: "FTM", api: "cc" },
+]
 
-export default pairs;
+export default pairs
