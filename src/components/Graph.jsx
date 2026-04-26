@@ -1,4 +1,5 @@
 import React from "react"
+import { fetchJsonWithRetry } from "../fetch"
 
 // Each range maps to a CryptoCompare histo endpoint + how many points to ask for.
 // Charts are fetched on-demand (only when the user expands a row) so they don't
@@ -54,8 +55,7 @@ export default function Graph({
     const url = `https://min-api.cryptocompare.com/data/v2/${cfg.kind}?fsym=${encodeURIComponent(
       from
     )}&tsym=${encodeURIComponent(to)}&limit=${cfg.limit}&aggregate=${cfg.aggregate}`
-    fetch(url)
-      .then(r => r.json())
+    fetchJsonWithRetry(url)
       .then(json => {
         if (cancelled) return
         const data = json && json.Data && json.Data.Data

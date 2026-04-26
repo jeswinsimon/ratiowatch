@@ -4,6 +4,7 @@ import AddForm from "./components/AddForm"
 import Splash from "./components/Splash"
 import { useLocalStorage } from "./components/useLocalStorage"
 import { RatesProvider } from "./components/RatesContext"
+import { fetchJsonWithRetry } from "./fetch"
 import { pairs as sampleData } from "./data"
 
 const SPLASH_MIN_MS = 1000
@@ -52,8 +53,7 @@ export function App() {
     const url = buildBatchUrl(pairs)
     if (!url) return
     let cancelled = false
-    fetch(url)
-      .then(r => r.json())
+    fetchJsonWithRetry(url)
       .then(json => {
         if (cancelled) return
         if (json && json.Response === "Error") {
